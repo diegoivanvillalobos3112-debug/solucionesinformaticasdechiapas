@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soluciones Informáticas - Chiapas</title>
+    
+    <!-- ✅ MISMAS LIBRERÍAS QUE EL DASHBOARD -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a1628;
+            color: #fff;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: #0f1e33;
+            border-bottom: 1px solid #1a2942;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .logo img {
+            width: 90%;
+            height: 90%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .brand-info h1 {
+            font-size: 1.2rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .brand-info p {
+            font-size: 0.9rem;
+            color: #9ca3af;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #d1d5db;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #2563eb;
+        }
+
+        .btn-llamar {
+            background: #2563eb;
+            color: white;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .btn-llamar:hover {
+            background: #1d4ed8;
+            transform: scale(1.05);
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 6rem 5% 4rem;
+            background: linear-gradient(135deg, #0a1628 0%, #1a2942 100%);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            color: #60a5fa;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 20px;
+        }
+
+        .hero h2 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+
+        .hero h2 .highlight {
+            color: #2563eb;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #9ca3af;
+            margin-bottom: 2.5rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-secondary {
+            background: #1e293b;
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+            transform: translateY(-2px);
+        }
+
+        /* Stats Section */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            padding: 3rem 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #9ca3af;
+            font-size: 1.1rem;
+        }
+
+        /* Services Section */
+        .services {
+            padding: 5rem 5%;
+            background: #0f1e33;
+        }
+
+        .services h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .services-subtitle {
+            text-align: center;
+            color: #9ca3af;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .service-card {
+            background: #1a2942;
+            padding: 2.5rem;
+            border-radius: 12px;
+            transition: all 0.4s;
+            border: 1px solid #2d3f5f;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(37, 99, 235, 0.3);
+            border-color: #2563eb;
+        }
+
+        .service-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            color: #60a5fa;
+            font-size: 2rem;
+        }
+
+        .service-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .service-card p {
+            color: #9ca3af;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .service-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .service-tag {
+            background: rgba(37, 99, 235, 0.1);
+            color: #60a5fa;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+        }
+
+        /* Team Preview Section */
+        .team-preview {
+            padding: 5rem 5%;
+            background: #0a1628;
+            text-align: center;
+        }
+
+        .team-preview h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .team-preview p {
+            color: #9ca3af;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .team-cards {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .team-member {
+            background: #1a2942;
+            border-radius: 12px;
+            padding: 2rem;
+            width: 280px;
+            transition: all 0.3s;
+            border: 1px solid #2d3f5f;
+        }
+
+        .team-member:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.3);
+            border-color: #2563eb;
+        }
+
+        .member-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            overflow: hidden;
+            border: 4px solid #2d3f5f;
+        }
+
+        .member-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .member-photo div {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1e40af;
+            background: #dbeafe;
+            font-size: 2rem;
+        }
+
+        .member-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .member-role {
+            color: #60a5fa;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .member-desc {
+            color: #9ca3af;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Testimonials */
+        .testimonials {
+            padding: 5rem 5%;
+            background: #0f1e33;
+        }
+
+        .testimonials h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .testimonials-subtitle {
+            text-align: center;
+            color: #9ca3af;
+            margin-bottom: 3rem;
+        }
+
+        .testimonials-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 2rem;
+            padding: 1rem;
+            scrollbar-width: none;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .testimonials-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .testimonial-card {
+            min-width: 300px;
+            background: #1a2942;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #2d3f5f;
+        }
+
+        .stars {
+            color: #fbbf24;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            color: #d1d5db;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .testimonial-company {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        /* Clients Section */
+        .clients-section {
+            padding: 5rem 5%;
+            background: #0a1628;
+            overflow: hidden;
+        }
+
+        .clients-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .clients-container h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .clients-subtitle {
+            color: #9ca3af;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .clients-carousel {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            padding: 2rem 0;
+        }
+
+        .clients-track {
+            display: flex;
+            gap: 4rem;
+            animation: scroll 30s linear infinite;
+        }
+
+        .clients-track:hover {
+            animation-play-state: paused;
+        }
+
+        .client-logo {
+            flex-shrink: 0;
+            width: 200px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .client-logo:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+        }
+
+        .client-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        @keyframes scroll {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* Contact Info */
+        .contact-info-section {
+            padding: 4rem 5%;
+            background: #0f1e33;
+        }
+
+        .contact-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .contact-info-card {
+            background: #1a2942;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #2d3f5f;
+        }
+
+        .contact-info-card h3 {
+            color: #60a5fa;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .contact-info-card p {
+            color: #d1d5db;
+            margin-bottom: 0.5rem;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        .footer {
+            background: #0f1e33;
+            padding: 4rem 5% 2rem;
+            border-top: 1px solid #1a2942;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .whatsapp-float {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background: #25d366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 1000;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4); }
+            50% { box-shadow: 0 4px 25px rgba(37, 211, 102, 0.8); }
+        }
+
+        .whatsapp-float:hover {
+            transform: scale(1.15);
+            background: #20ba5a;
+        }
+
+        .loading-indicator {
+            text-align: center;
+            padding: 3rem;
+            color: #9ca3af;
+        }
+
+        .loading-indicator::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #2563eb;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero h2 { font-size: 2rem; }
+            .services-grid { grid-template-columns: 1fr; }
+            .clients-track { gap: 2rem; }
+            .client-logo { width: 150px; height: 90px; }
+            .logo {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo-container">
+            <div class="logo">
+                <img src="logoempresa.jpg" alt="Soluciones Informáticas Chiapas">
+            </div>
+            <div class="brand-info">
+                <h1>Soluciones Informáticas</h1>
+                <p>Chiapas</p>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Inicio</a></li>
+            <li><a href="servicios.html">Servicios</a></li>
+            <li><a href="productos.html">Productos</a></li>
+            <li><a href="novedades.html">Novedades</a></li>
+            <li><a href="cotizacion.html">Cotización</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+        <a href="tel:+5219611130365" class="btn-llamar">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            Llamar
+        </a>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-badge" id="heroBadge">Cargando...</div>
+        <h2 id="heroTitle">Cargando...</h2>
+        <p id="heroDescription">Cargando...</p>
+        <div class="hero-buttons">
+            <a href="cotizacion.html" class="btn-primary">Solicitar Cotización</a>
+            <a href="servicios.html" class="btn-secondary">Ver Servicios</a>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="stat-item">
+            <div class="stat-number">10+</div>
+            <div class="stat-label">Años de Experiencia</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">5000+</div>
+            <div class="stat-label">Clientes Satisfechos</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-number">24/7</div>
+            <div class="stat-label">Soporte Disponible</div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="servicios">
+        <h2>Nuestros Servicios</h2>
+        <p class="services-subtitle">Ofrecemos una amplia gama de servicios tecnológicos para satisfacer todas tus necesidades</p>
+        <div class="services-grid" id="servicesGrid">
+            <div class="loading-indicator">Cargando servicios...</div>
+        </div>
+        <div style="text-align: center; margin-top: 3rem;">
+            <a href="servicios.html" class="btn-primary">Ver Todos los Servicios</a>
+        </div>
+    </section>
+
+    <!-- Team Preview Section -->
+    <section class="team-preview">
+        <h2>Conoce a Nuestro Equipo</h2>
+        <p>Contamos con un equipo de profesionales altamente capacitados para ofrecerte el mejor servicio</p>
+        <div class="team-cards" id="teamCards">
+            <div class="loading-indicator">Cargando equipo...</div>
+        </div>
+        <a href="contacto.html" class="btn-primary">Conoce a Todo el Equipo</a>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials">
+        <h2>Lo Que Dicen Nuestros Clientes</h2>
+        <p class="testimonials-subtitle">La satisfacción de nuestros clientes es nuestra prioridad</p>
+        <div class="testimonials-container" id="testimonialsContainer">
+            <div class="loading-indicator">Cargando testimonios...</div>
+        </div>
+    </section>
+
+    <!-- Clients Section -->
+    <section class="clients-section">
+        <div class="clients-container">
+            <h2>Algunos Clientes</h2>
+            <p class="clients-subtitle">Empresas e instituciones que confían en nuestros servicios</p>
+            
+            <div class="clients-carousel">
+                <div class="clients-track" id="clientsTrack">
+                    <div class="loading-indicator">Cargando clientes...</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Info Section -->
+    <section class="contact-info-section">
+        <div class="contact-info-grid">
+            <div class="contact-info-card">
+                <h3>Dirección</h3>
+                <p>10a Sur Poniente # 629 entre 5a y 6a poniente.</p>
+                <p>Barrio San Francisco</p>
+                <p>Tuxtla Gutiérrez, Chiapas</p>
+            </div>
+            <div class="contact-info-card">
+                <h3>Horarios</h3>
+                <p>Lunes a Viernes 09:00 am - 07:00 pm</p>
+                <p>Sábados 10:00 am - 03:00 pm</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <div class="logo-container" style="margin-bottom: 1rem;">
+                    <div class="logo">
+                        <img src="logoempresa.jpg" alt="Soluciones Informáticas Chiapas">
+                    </div>
+                    <div class="brand-info">
+                        <h1>Soluciones Informáticas</h1>
+                        <p>Chiapas</p>
+                    </div>
+                </div>
+                <p style="color: #9ca3af;">Tu aliado tecnológico en Chiapas.</p>
+            </div>
+            <div>
+                <h3 style="margin-bottom: 1.5rem;">Enlaces Rápidos</h3>
+                <a href="index.html" style="color: #9ca3af; display: block; margin-bottom: 0.5rem;">Inicio</a>
+                <a href="servicios.html" style="color: #9ca3af; display: block; margin-bottom: 0.5rem;">Servicios</a>
+                <a href="productos.html" style="color: #9ca3af; display: block; margin-bottom: 0.5rem;">Productos</a>
+                <a href="novedades.html" style="color: #9ca3af; display: block; margin-bottom: 0.5rem;">Novedades</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Float Button -->
+    <div class="whatsapp-float" onclick="window.open('https://wa.me/5219611130365', '_blank')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="white">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+    </div>
+
+    <script>
+        // 🔥 CONFIGURACIÓN DE FIREBASE - MISMA QUE EN EL DASHBOARD
+        const firebaseConfig = {
+            apiKey: "AIzaSyCvY_n_IvH4W1FF7BLdN-w0Yo0gk_MQ5Jk",
+            authDomain: "soluciones-informaticas-bfa3f.firebaseapp.com",
+            projectId: "soluciones-informaticas-bfa3f",
+            storageBucket: "soluciones-informaticas-bfa3f.firebasestorage.app",
+            messagingSenderId: "362786623068",
+            appId: "1:362786623068:web:436d9fdf8a04cb88cc6099"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        console.log('✅ Sitio web conectado a Firebase');
+
+        // 🔥 FUNCIONES PARA CARGAR DESDE FIREBASE
+
+        // Cargar Hero desde Firebase
+        async function cargarHero() {
+            try {
+                const doc = await db.collection('config').doc('hero').get();
+                if (doc.exists) {
+                    const data = doc.data();
+                    document.getElementById('heroBadge').textContent = data.badge || 'Soluciones tecnológicas profesionales';
+                    document.getElementById('heroTitle').innerHTML = data.title || 'Tecnología y Servicios<br><span class="highlight">de Calidad en Chiapas</span>';
+                    document.getElementById('heroDescription').textContent = data.description || 'Reparación de equipos, venta de software, desarrollo web y más.';
+                } else {
+                    document.getElementById('heroBadge').textContent = 'Soluciones tecnológicas profesionales';
+                    document.getElementById('heroTitle').innerHTML = 'Tecnología y Servicios<br><span class="highlight">de Calidad en Chiapas</span>';
+                    document.getElementById('heroDescription').textContent = 'Reparación de equipos, venta de software, desarrollo web y más.';
+                }
+            } catch (error) {
+                console.error('Error cargando hero:', error);
+            }
+        }
+
+        // Cargar Servicios desde Firebase
+        async function cargarServicios() {
+            try {
+                const snapshot = await db.collection('servicios').orderBy('createdAt', 'desc').get();
+                const servicios = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                const grid = document.getElementById('servicesGrid');
+                
+                if (servicios.length === 0) {
+                    grid.innerHTML = '<p style="text-align:center; color: #9ca3af;">No hay servicios disponibles</p>';
+                    return;
+                }
+                
+                grid.innerHTML = servicios.slice(0, 3).map(servicio => `
+                    <div class="service-card">
+                        <div class="service-icon">${servicio.icono || '🛠️'}</div>
+                        <h3>${servicio.nombre}</h3>
+                        <p>${servicio.descripcion || ''}</p>
+                        ${servicio.caracteristicas && servicio.caracteristicas.length > 0 ? `
+                            <div class="service-tags">
+                                ${servicio.caracteristicas.slice(0, 3).map(c => 
+                                    `<span class="service-tag">${c}</span>`
+                                ).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error cargando servicios:', error);
+                document.getElementById('servicesGrid').innerHTML = '<p style="text-align:center; color: #ef4444;">Error cargando servicios</p>';
+            }
+        }
+
+        // Cargar Equipo desde Firebase
+        async function cargarEquipo() {
+            try {
+                const snapshot = await db.collection('equipo').orderBy('createdAt', 'desc').get();
+                const equipo = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                const container = document.getElementById('teamCards');
+                
+                if (equipo.length === 0) {
+                    container.innerHTML = '<p style="color: #9ca3af;">No hay miembros del equipo</p>';
+                    return;
+                }
+                
+                container.innerHTML = equipo.slice(0, 3).map(member => `
+                    <div class="team-member">
+                        <div class="member-photo">
+                            ${member.fotoUrl ? 
+                                `<img src="${member.fotoUrl}" alt="${member.nombre}">` : 
+                                `<div>${member.nombre?.substring(0, 2)?.toUpperCase() || '??'}</div>`
+                            }
+                        </div>
+                        <div class="member-name">${member.nombre || 'Sin nombre'}</div>
+                        <div class="member-role">${member.cargo || 'Sin cargo'}</div>
+                        <div class="member-desc">${member.descripcion || ''}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error cargando equipo:', error);
+            }
+        }
+
+        // Cargar Testimonios desde Firebase
+        async function cargarTestimonios() {
+            try {
+                const snapshot = await db.collection('testimonios').orderBy('createdAt', 'desc').get();
+                const testimonios = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                const container = document.getElementById('testimonialsContainer');
+                
+                if (testimonios.length === 0) {
+                    container.innerHTML = '<p style="color: #9ca3af;">No hay testimonios disponibles</p>';
+                    return;
+                }
+                
+                container.innerHTML = testimonios.map(test => `
+                    <div class="testimonial-card">
+                        <div class="stars">${'⭐'.repeat(test.estrellas || 5)}</div>
+                        <p class="testimonial-text">"${test.testimonio || ''}"</p>
+                        <div class="testimonial-author">${test.nombre || 'Anónimo'}</div>
+                        <div class="testimonial-company">${test.empresa || ''}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error cargando testimonios:', error);
+            }
+        }
+
+        // Cargar Clientes desde Firebase
+        async function cargarClientes() {
+            try {
+                const snapshot = await db.collection('clientes').orderBy('createdAt', 'desc').get();
+                const clientes = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                const track = document.getElementById('clientsTrack');
+                
+                if (clientes.length === 0) {
+                    track.innerHTML = '<div class="client-logo"><div style="color: #6b7280;">Sin clientes</div></div>';
+                    return;
+                }
+                
+                // Duplicar para scroll infinito
+                const logosHTML = clientes.map(cliente => `
+                    <div class="client-logo">
+                        ${cliente.logoUrl ? 
+                            `<img src="${cliente.logoUrl}" alt="${cliente.nombre || 'Cliente'}">` : 
+                            `<div style="color: #6b7280; font-size: 0.9rem; text-align:center;">${cliente.nombre || 'Cliente'}</div>`
+                        }
+                    </div>
+                `).join('');
+                
+                track.innerHTML = logosHTML + logosHTML;
+            } catch (error) {
+                console.error('Error cargando clientes:', error);
+            }
+        }
+
+        // 🚀 CARGAR TODO AL INICIAR
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('📱 Cargando datos desde Firebase...');
+            cargarHero();
+            cargarServicios();
+            cargarEquipo();
+            cargarTestimonios();
+            cargarClientes();
+        });
+
+        // 🔄 ESCUCHAR CAMBIOS EN TIEMPO REAL (OPCIONAL)
+        // Descomenta estas líneas si quieres que se actualice automáticamente
+        /*
+        db.collection('config').doc('hero').onSnapshot(() => cargarHero());
+        db.collection('servicios').onSnapshot(() => cargarServicios());
+        db.collection('equipo').onSnapshot(() => cargarEquipo());
+        db.collection('testimonios').onSnapshot(() => cargarTestimonios());
+        db.collection('clientes').onSnapshot(() => cargarClientes());
+        */
+    </script>
+</body>
+</html>
